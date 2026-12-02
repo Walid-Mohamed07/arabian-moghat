@@ -1,0 +1,184 @@
+// ============================================================================
+// ARABIAN MOGHAT (العربية للمغات) — ENTERPRISE POSTGRESQL SCHEMA
+// Includes: B-Tree & Composite Indexes, Optimistic Concurrency Control (version),
+// Idempotency Keys, Price Snapshotting, Role-Based Access Control, and Audit Logs
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  VIP
+  CUSTOMER
+}
+
+enum ProductCategory {
+  MOGHAT
+  SLIMMING
+  DRINKS
+  BUNDLES
+}
+
+enum OrderStatus {
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  passwordHash String
+  role         UserRole  @default(CUSTOMER)
+  tier         String    @default("Heritage Member")
+  points       Int       @default(0)
+  address      String?
+  city         String?
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  joinedDate   DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  orders       Order[]
+
+  // Database Indexes for Fast Phone Auth Lookups & Admin Filtering
+  @@index([phone, role])
+  @@index([phone])
+  @@index([email])
+  @@index([role, active])
+  @@index([joinedDate(sort: Desc)])
+}
+
+model Product {
+  id            String               @id @default(cuid())
+  code          String               @unique
+  category      ProductCategory
+  image         String
+  accentColor   String               @default("#C8A464")
+  priceEGP      Int
+  oldPriceEGP   Int?
+  weightGrams   Int
+  stockCount    Int                  @default(25)
+  reservedStock Int                  @default(0)
+  // Optimistic Concurrency Control (OCC) version counter to prevent race conditions
+  version       Int                  @default(1)
+  inStock       Boolean              @default(true)
+  isFeatured    Boolean              @default(false)
+  nameAr        String
+  subtitleAr    String
+  descAr        String
+  nameEn        String
+  subtitleEn    String
+  descEn        String
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  orderItems    OrderItem[]
+  auditLogs     InventoryAuditLog[]
+
+  // Composite & B-Tree Indexes for Paginated Catalog Queries & Low-Stock Alerts
+  @@index([category, inStock])
+  @@index([isFeatured, priceEGP])
+  @@index([stockCount])
+  @@index([code])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderCode      String      @unique
+  // Idempotency Key prevents duplicate orders on double-submit or network retry
+  idempotencyKey String      @unique
+  customerName   String
+  subtotalEGP    Int
+  discountEGP    Int         @default(0)
+  shippingEGP    Int         @default(0)
+  totalEGP       Int
+  paymentMethod  String      @default("cod")
+  status         OrderStatus @default(PROCESSING)
+  address        String
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  // Indexes for User Order History & Admin Dispatch Queues
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([orderCode])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  productId    String
+  quantity     Int
+  // Snapshots the unit price at purchase time to protect historical accounting
+  unitPriceEGP Int
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model InventoryAuditLog {
+  id            String   @id @default(cuid())
+  productId     String
+  productCode   String
+  previousStock Int
+  newStock      Int
+  version       Int
+  reason        String
+  actorEmail    String
+  createdAt     DateTime @default(now())
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt(sort: Desc)])
+}
+
+model StoreBranch {
+  id            String   @id @default(cuid())
+  googleMapsUrl String
+  embedQuery    String
+  phone         String
+  whatsapp      String
+  hoursAr       String
+  hoursEn       String
+  nameAr        String
+  districtAr    String
+  addressAr     String
+  badgeAr       String
+  nameEn        String
+  districtEn    String
+  addressEn     String
+  badgeEn       String
+  isActive      Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model SiteContactConfig {
+  id                String   @id @default("singleton")
+  hotlinePrimary    String
+  hotlineSecondary  String
+  emailInfo         String
+  emailSales        String
+  whatsappNumber    String
+  facebookUrl       String
+  instagramUrl      String
+  youtubeUrl        String   @default("https://youtube.com")
+  tiktokUrl         String
+  // JSON array storing custom ordering & enabled/disabled state of each contact & social attribute
+  attributesJson    String   @default("[]")
+  updatedAt         DateTime @updatedAt
+}

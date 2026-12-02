@@ -1,26 +1,490 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   ARABIAN MOGHAT — FULL-APP DYNAMIC APPEARANCE, COLOR & FONT CMS ENGINE
+   Connected across all pages, headers, paragraphs, spans, cards, and buttons
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"] {
+  --custom-dark-bg: #0A0806;
+  --custom-dark-card: #14100C;
+  --custom-light-bg: #FAF6F0;
+  --custom-light-card: #FFFFFF;
+
+  --background: var(--custom-dark-bg, #0A0806);
+  --foreground: #F5EFE6;
+  --gold-primary: #C8A464;
+  --gold-light: #E6C786;
+  --hero-curtain: #D9822B;
+  --surface-card: var(--custom-dark-card, #14100C);
+  --surface-elevated: color-mix(in srgb, var(--custom-dark-card, #14100C) 86%, var(--gold-primary, #C8A464) 14%);
+  --text-muted: #D6C7B2;
+  --border-gold: color-mix(in srgb, var(--gold-primary, #C8A464) 32%, transparent);
+
+  --cms-header-font: var(--font-instrument-serif), var(--font-amiri), Georgia, serif;
+  --cms-body-font: var(--font-cairo), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* ROYAL ALABASTER & ESPRESSO LIGHT THEME PROFILE */
+html[data-theme="light"] {
+  --background: var(--custom-light-bg, #FAF6F0);
+  --foreground: #1E1610;
+  --surface-card: var(--custom-light-card, #FFFFFF);
+  --surface-elevated: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 88%, var(--gold-primary, #C8A464) 12%);
+  --text-muted: #5C4938;
+  --border-gold: color-mix(in srgb, var(--gold-primary, #C8A464) 36%, transparent);
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+::selection {
+  background-color: var(--gold-primary);
+  color: var(--background);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  color: var(--foreground);
+  caret-color: var(--gold-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--cms-body-font) !important;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ==========================================================================
+   GLOBAL 2-SET TYPOGRAPHY BINDING (Headers vs. Paragraphs/Spans/UI)
+   ========================================================================== */
+html body,
+html body p,
+html body span,
+html body a,
+html body button,
+html body input,
+html body textarea,
+html body select,
+html body label,
+html body li,
+html body td,
+html body th,
+html body small,
+html body div {
+  font-family: var(--cms-body-font) !important;
+}
+
+html[lang] body h1,
+html[lang] body h2,
+html[lang] body h3,
+html[lang] body h4,
+html[lang] body h5,
+html[lang] body h6,
+html[lang] body .font-serif,
+html[lang] body .font-serif-display,
+html[lang] body h1 *,
+html[lang] body h2 *,
+html[lang] body h3 *,
+html[lang] body h4 *,
+html[lang] body h5 *,
+html[lang] body h6 *,
+html[lang] body .font-serif *,
+html[lang] body .font-serif-display * {
+  font-family: var(--cms-header-font) !important;
+}
+
+html[lang] body [data-cms-font-preview],
+html[lang] body [data-cms-font-preview] * {
+  font-family: var(--preview-font-stack) !important;
+}
+
+html[data-heading-style="italic-serif"] :where(h1, h2, .font-serif-display):not([data-cms-font-preview] *) {
+  font-style: italic;
+}
+
+html[data-heading-style="uppercase-tracked"] :where(h1, h2, .font-serif-display):not([data-cms-font-preview] *) {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Dynamic Border Radius Scale from /admin/cms */
+html[data-radius-scale="sharp"] :where(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+  border-radius: 0.375rem !important;
+}
+html[data-radius-scale="rounded"] :where(.rounded-2xl, .rounded-3xl) {
+  border-radius: 0.875rem !important;
+}
+
+/* ==========================================================================
+   FULL-APPLICATION BRAND ACCENT & PALETTE BINDING (ALL 529+ #C8A464 & #E6C786 CLASSES)
+   Changes in /admin/cms Section 1 reflect across the entire web app!
+   ========================================================================== */
+
+/* 1. Solid & Hover Primary Accent Backgrounds */
+.bg-\[\#C8A464\],
+.hover\:bg-\[\#C8A464\]:hover {
+  background-color: var(--gold-primary) !important;
+}
+
+/* 2. Translucent Primary Accent Backgrounds (/10, /15, /20, /25, /30) */
+.bg-\[\#C8A464\]\/10 {
+  background-color: color-mix(in srgb, var(--gold-primary) 12%, transparent) !important;
+}
+.bg-\[\#C8A464\]\/15 {
+  background-color: color-mix(in srgb, var(--gold-primary) 17%, transparent) !important;
+}
+.bg-\[\#C8A464\]\/20,
+.bg-\[\#C8A464\]\/25,
+.bg-\[\#C8A464\]\/30 {
+  background-color: color-mix(in srgb, var(--gold-primary) 24%, transparent) !important;
+}
+
+/* 3. Solid & Hover Secondary Highlight Backgrounds */
+.bg-\[\#E6C786\],
+.hover\:bg-\[\#E6C786\]:hover {
+  background-color: var(--gold-light) !important;
+}
+
+/* 4. Primary & Secondary Text Colors across all sections */
+.text-\[\#C8A464\],
+.hover\:text-\[\#C8A464\]:hover,
+.group:hover .group-hover\:text-\[\#C8A464\] {
+  color: var(--gold-primary) !important;
+}
+
+.text-\[\#E6C786\],
+.hover\:text-\[\#E6C786\]:hover,
+.group:hover .group-hover\:text-\[\#E6C786\] {
+  color: var(--gold-light) !important;
+}
+
+/* 5. All Primary & Secondary Borders (Solid + /15, /20, /25, /30, /35, /40, /50, /60, /70, /80) */
+.border-\[\#C8A464\],
+.hover\:border-\[\#C8A464\]:hover,
+.focus\:border-\[\#C8A464\]:focus {
+  border-color: var(--gold-primary) !important;
+}
+
+.border-\[\#E6C786\],
+.hover\:border-\[\#E6C786\]:hover,
+.focus\:border-\[\#E6C786\]:focus {
+  border-color: var(--gold-light) !important;
+}
+
+.border-\[\#C8A464\]\/10,
+.border-\[\#C8A464\]\/15,
+.border-\[\#C8A464\]\/20,
+.border-\[\#C8A464\]\/25 {
+  border-color: color-mix(in srgb, var(--gold-primary) 24%, transparent) !important;
+}
+
+.border-\[\#C8A464\]\/30,
+.border-\[\#C8A464\]\/35,
+.border-\[\#C8A464\]\/40,
+.hover\:border-\[\#C8A464\]\/40:hover,
+.hover\:border-\[\#C8A464\]\/50:hover {
+  border-color: color-mix(in srgb, var(--gold-primary) 40%, transparent) !important;
+}
+
+.border-\[\#C8A464\]\/50,
+.border-\[\#C8A464\]\/60,
+.border-\[\#C8A464\]\/70,
+.border-\[\#C8A464\]\/80 {
+  border-color: color-mix(in srgb, var(--gold-primary) 62%, transparent) !important;
+}
+
+/* 6. Focus & Active Rings */
+.ring-\[\#C8A464\],
+.ring-\[\#C8A464\]\/40,
+.ring-\[\#C8A464\]\/50,
+.focus\:ring-\[\#C8A464\]:focus {
+  --tw-ring-color: color-mix(in srgb, var(--gold-primary) 45%, transparent) !important;
+}
+
+/* ==========================================================================
+   FULL-APPLICATION DARK MODE GROUNDS & CARD SURFACES (BOUND TO CMS)
+   ========================================================================== */
+
+/* Primary Page & Section Grounds in Dark Mode */
+html[data-theme="dark"] .bg-\[\#0A0806\],
+html[data-theme="dark"] .bg-\[\#080604\],
+html[data-theme="dark"] .bg-\[\#080605\],
+html[data-theme="dark"] .bg-\[\#070504\],
+html[data-theme="dark"] .bg-\[\#0B0907\] {
+  background-color: var(--custom-dark-bg, #0A0806) !important;
+}
+
+/* Recessed / Input / Navbar Grounds in Dark Mode */
+html[data-theme="dark"] .bg-\[\#0C0907\],
+html[data-theme="dark"] .bg-\[\#0D0A07\],
+html[data-theme="dark"] .bg-\[\#0E0B08\],
+html[data-theme="dark"] .bg-\[\#0F0C08\] {
+  background-color: color-mix(in srgb, var(--custom-dark-bg, #0A0806) 72%, var(--custom-dark-card, #14100C) 28%) !important;
+}
+
+html[data-theme="dark"] .bg-\[\#0C0907\]\/95,
+html[data-theme="dark"] .bg-\[\#0C0907\]\/90,
+html[data-theme="dark"] .bg-\[\#0C0907\]\/85,
+html[data-theme="dark"] .bg-\[\#0C0907\]\/80,
+html[data-theme="dark"] .bg-\[\#0A0806\]\/85,
+html[data-theme="dark"] .bg-\[\#0A0806\]\/80 {
+  background-color: color-mix(in srgb, var(--custom-dark-bg, #0A0806) 92%, transparent) !important;
+}
+
+/* Primary Cards in Dark Mode */
+html[data-theme="dark"] .bg-\[\#14100C\],
+html[data-theme="dark"] .bg-\[\#120E0A\],
+html[data-theme="dark"] .bg-\[\#130F0B\],
+html[data-theme="dark"] .bg-\[\#15100C\],
+html[data-theme="dark"] .bg-\[\#15100B\],
+html[data-theme="dark"] .bg-\[\#16110C\],
+html[data-theme="dark"] .bg-\[\#16120E\] {
+  background-color: var(--custom-dark-card, #14100C) !important;
+}
+
+/* Secondary / Elevated / Active Cards in Dark Mode */
+html[data-theme="dark"] .bg-\[\#17120D\],
+html[data-theme="dark"] .bg-\[\#18130E\],
+html[data-theme="dark"] .bg-\[\#1A140E\],
+html[data-theme="dark"] .bg-\[\#1A140D\],
+html[data-theme="dark"] .bg-\[\#1B150E\],
+html[data-theme="dark"] .bg-\[\#1C150E\],
+html[data-theme="dark"] .bg-\[\#1C160F\],
+html[data-theme="dark"] .bg-\[\#1D160F\],
+html[data-theme="dark"] .bg-\[\#1E1710\],
+html[data-theme="dark"] .bg-\[\#1F1810\],
+html[data-theme="dark"] .bg-\[\#201811\],
+html[data-theme="dark"] .bg-\[\#221A11\],
+html[data-theme="dark"] .bg-\[\#221A12\],
+html[data-theme="dark"] .bg-\[\#241B12\],
+html[data-theme="dark"] .bg-\[\#2A2016\] {
+  background-color: color-mix(in srgb, var(--custom-dark-card, #14100C) 86%, var(--gold-primary, #C8A464) 14%) !important;
+}
+
+html[data-theme="dark"] .from-\[\#17120D\] {
+  --tw-gradient-from: var(--custom-dark-card, #14100C) !important;
+  --tw-gradient-via: color-mix(in srgb, var(--custom-dark-card, #14100C) 84%, var(--gold-primary, #C8A464) 16%) !important;
+  --tw-gradient-to: var(--custom-dark-bg, #0A0806) !important;
+}
+
+/* ==========================================================================
+   HARMONIZED LIGHT MODE SURFACE, HOVER, BADGE & CONTRAST ENGINE (BOUND TO CMS)
+   ========================================================================== */
+
+/* 1. Page & Section Grounds */
+html[data-theme="light"] .bg-\[\#0A0806\],
+html[data-theme="light"] .bg-\[\#080604\],
+html[data-theme="light"] .bg-\[\#080605\],
+html[data-theme="light"] .bg-\[\#070504\],
+html[data-theme="light"] .bg-\[\#0B0907\] {
+  background-color: var(--custom-light-bg, #FAF6F0) !important;
+}
+
+/* 2. Input & Secondary Recessed Grounds */
+html[data-theme="light"] .bg-\[\#0E0B08\],
+html[data-theme="light"] .bg-\[\#0C0907\],
+html[data-theme="light"] .bg-\[\#0D0A07\],
+html[data-theme="light"] .bg-\[\#0F0C08\] {
+  background-color: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 90%, var(--gold-primary, #C8A464) 10%) !important;
+}
+
+html[data-theme="light"] .bg-\[\#0C0907\]\/95,
+html[data-theme="light"] .bg-\[\#0C0907\]\/90,
+html[data-theme="light"] .bg-\[\#0C0907\]\/85,
+html[data-theme="light"] .bg-\[\#0C0907\]\/80,
+html[data-theme="light"] .bg-\[\#0A0806\]\/85,
+html[data-theme="light"] .bg-\[\#0A0806\]\/80 {
+  background-color: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 94%, transparent) !important;
+}
+
+/* 3. Primary Elevated Cards */
+html[data-theme="light"] .bg-\[\#14100C\],
+html[data-theme="light"] .bg-\[\#120E0A\],
+html[data-theme="light"] .bg-\[\#15100C\],
+html[data-theme="light"] .bg-\[\#15100B\],
+html[data-theme="light"] .bg-\[\#130F0B\],
+html[data-theme="light"] .bg-\[\#16110C\],
+html[data-theme="light"] .bg-\[\#16120E\] {
+  background-color: var(--custom-light-card, #FFFFFF) !important;
+  box-shadow: 0 8px 24px rgba(120, 88, 44, 0.07) !important;
+}
+
+/* 4. Secondary / Active / Highlighted Cards */
+html[data-theme="light"] .bg-\[\#18130E\],
+html[data-theme="light"] .bg-\[\#17120D\],
+html[data-theme="light"] .bg-\[\#1A140E\],
+html[data-theme="light"] .bg-\[\#1A140D\],
+html[data-theme="light"] .bg-\[\#1B150E\],
+html[data-theme="light"] .bg-\[\#1C150E\],
+html[data-theme="light"] .bg-\[\#1C160F\],
+html[data-theme="light"] .bg-\[\#1D160F\],
+html[data-theme="light"] .bg-\[\#1E1710\],
+html[data-theme="light"] .bg-\[\#1F1810\],
+html[data-theme="light"] .bg-\[\#201811\],
+html[data-theme="light"] .bg-\[\#221A11\],
+html[data-theme="light"] .bg-\[\#221A12\],
+html[data-theme="light"] .bg-\[\#241B12\],
+html[data-theme="light"] .bg-\[\#2A2016\] {
+  background-color: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 84%, var(--gold-primary, #C8A464) 16%) !important;
+}
+
+/* 5. Light Mode Hover Background Overrides */
+html[data-theme="light"] .hover\:bg-\[\#1C160F\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#1C150E\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#1A140E\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#2A2016\]:hover {
+  background-color: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 75%, var(--gold-primary, #C8A464) 25%) !important;
+  color: #1E1610 !important;
+}
+
+html[data-theme="light"] .hover\:text-\[\#F5EFE6\]:hover,
+html[data-theme="light"] .group:hover .group-hover\:text-\[\#E6C786\] {
+  color: var(--gold-primary) !important;
+}
+
+/* 6. Typography Contrast in Light Mode (Outside dark Hero overlay) */
+html[data-theme="light"] :not(#hero):not(#hero *) > .text-\[\#F5EFE6\],
+html[data-theme="light"] .text-\[\#F5EFE6\]:not(#hero *),
+html[data-theme="light"] .text-\[\#EAE0D2\]:not(#hero *) {
+  color: #1E1610 !important;
+}
+
+html[data-theme="light"] .text-\[\#D6C7B2\]:not(#hero *),
+html[data-theme="light"] .text-\[\#D6C7B2\]\/70:not(#hero *),
+html[data-theme="light"] .text-\[\#D6C7B2\]\/80:not(#hero *) {
+  color: #5C4938 !important;
+}
+
+/* 7. Semantic Status Badges & Action Buttons */
+html[data-theme="light"] .bg-red-950,
+html[data-theme="light"] .bg-red-950\/30,
+html[data-theme="light"] .bg-red-950\/40,
+html[data-theme="light"] .bg-red-950\/50,
+html[data-theme="light"] .bg-red-950\/60,
+html[data-theme="light"] .bg-red-950\/80,
+html[data-theme="light"] .bg-red-950\/90 {
+  background-color: #FEE2E2 !important;
+  border-color: #F87171 !important;
+}
+
+html[data-theme="light"] .hover\:bg-red-900\/40:hover,
+html[data-theme="light"] .hover\:bg-red-900\/50:hover,
+html[data-theme="light"] .hover\:bg-red-900\/60:hover {
+  background-color: #FECACA !important;
+}
+
+html[data-theme="light"] .text-red-300,
+html[data-theme="light"] .text-red-200,
+html[data-theme="light"] .text-red-400 {
+  color: #991B1B !important;
+}
+
+html[data-theme="light"] .border-red-900\/40,
+html[data-theme="light"] .border-red-900\/50,
+html[data-theme="light"] .border-red-500\/30,
+html[data-theme="light"] .border-red-500\/40 {
+  border-color: #FCA5A5 !important;
+}
+
+html[data-theme="light"] .bg-emerald-950,
+html[data-theme="light"] .bg-emerald-950\/40,
+html[data-theme="light"] .bg-emerald-950\/80 {
+  background-color: #D1FAE5 !important;
+  border-color: #34D399 !important;
+}
+
+html[data-theme="light"] .text-emerald-300,
+html[data-theme="light"] .text-emerald-200,
+html[data-theme="light"] .text-emerald-400 {
+  color: #065F46 !important;
+}
+
+html[data-theme="light"] .border-emerald-500\/30,
+html[data-theme="light"] .border-emerald-500\/35,
+html[data-theme="light"] .border-emerald-500\/40 {
+  border-color: #6EE7B7 !important;
+}
+
+html[data-theme="light"] .bg-amber-950\/40,
+html[data-theme="light"] .bg-amber-950\/60,
+html[data-theme="light"] .bg-amber-950\/80,
+html[data-theme="light"] .bg-amber-500\/15,
+html[data-theme="light"] .bg-amber-500\/20 {
+  background-color: #FEF3C7 !important;
+  border-color: #F59E0B !important;
+}
+
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-200,
+html[data-theme="light"] .text-amber-400 {
+  color: #92400E !important;
+}
+
+html[data-theme="light"] .border-amber-500\/30,
+html[data-theme="light"] .border-amber-500\/40 {
+  border-color: #FBBF24 !important;
+}
+
+html[data-theme="light"] .from-\[\#14100C\],
+html[data-theme="light"] .from-\[\#0A0806\] {
+  --tw-gradient-from: rgba(30, 22, 16, 0.72) !important;
+}
+
+html[data-theme="light"] .from-\[\#17120D\] {
+  --tw-gradient-from: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 90%, var(--gold-primary, #C8A464) 10%) !important;
+  --tw-gradient-via: color-mix(in srgb, var(--custom-light-bg, #FAF6F0) 82%, var(--gold-primary, #C8A464) 18%) !important;
+  --tw-gradient-to: var(--custom-light-card, #FFFFFF) !important;
+}
+
+/* Custom Thin Gold Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold-primary);
+  border-radius: 9999px;
+  border: 2px solid var(--background);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-light);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
+}
+
+.mashrabiya-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C8A464' stroke-width='1' stroke-opacity='0.38'%3E%3Cpath d='M20 2 L38 20 L20 38 L2 20 Z'/%3E%3Cpath d='M20 8 L32 20 L20 32 L8 20 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 36px 36px;
+}
+
+.mashrabiya-lattice-gold {
+  background-image: url("data:image/svg+xml,%3Csvg width='32' height='48' viewBox='0 0 32 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C8A464' stroke-width='1.1' stroke-opacity='0.65'%3E%3Cpath d='M16 0 L32 16 L16 32 L0 16 Z'/%3E%3Cpath d='M16 16 L32 32 L16 48 L0 32 Z'/%3E%3Cline x1='16' y1='0' x2='16' y2='48' stroke-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 28px 42px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

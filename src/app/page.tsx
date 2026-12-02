@@ -1,69 +1,162 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { Toaster } from 'sonner';
+import { ShoppingBag, MoveRight } from 'lucide-react';
+import { useAppStore } from '@/store/useAppStore';
+import { SplashScreen } from '@/components/SplashScreen';
+import { Navbar } from '@/components/Navbar';
+import { HeroSection } from '@/components/HeroSection';
+
+// Lazy-load below-the-fold sections & modals to reduce initial JS bundle & Total Blocking Time
+const ScrollHeritageShowcase = dynamic(() =>
+  import('@/components/ScrollHeritageShowcase').then(
+    (m) => m.ScrollHeritageShowcase
+  )
+);
+const GiftBoxBuilder = dynamic(() =>
+  import('@/components/GiftBoxBuilder').then((m) => m.GiftBoxBuilder)
+);
+const OurStoresAndContact = dynamic(() =>
+  import('@/components/OurStoresAndContact').then((m) => m.OurStoresAndContact)
+);
+const AllModalsAndDrawers = dynamic(() =>
+  import('@/components/AllModalsAndDrawers').then((m) => m.AllModalsAndDrawers)
+);
+
+export default function ArabianMoghatHome() {
+  const { lang, theme } = useAppStore();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div
+      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+      className="min-h-screen flex flex-col bg-[#0A0806] text-[#F5EFE6] selection:bg-[#C8A464] selection:text-[#0A0806]"
+    >
+      <Toaster
+        position={lang === 'ar' ? 'bottom-left' : 'bottom-right'}
+        theme={theme}
+        toastOptions={{
+          style: {
+            background: '#17120D',
+            border: '1px solid rgba(200, 164, 100, 0.45)',
+            color: '#F5EFE6',
+          },
+        }}
+      />
+
+      {/* Fast GPU-Composited Splash Screen */}
+      <SplashScreen />
+
+      {/* Top Sticky Navigation (Fused with Hero at scrollY=0, gains border & shadow on scroll) */}
+      <Navbar />
+
+      <main className="flex-1">
+        {/* BESPOKE LUXURY HERO SECTION (With Live 3-Style Switcher) */}
+        <HeroSection />
+
+        {/* SCROLL ANIMATION HERITAGE SHOWCASE */}
+        <ScrollHeritageShowcase />
+
+        {/* DEDICATED APOTHECARY SHOP CALLOUT BANNER */}
+        <section className="py-16 bg-[#0B0907] border-b border-[#C8A464]/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-[#17120D] via-[#1E1710] to-[#14100C] border border-[#C8A464]/40 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="space-y-2 text-center md:text-start">
+                <h2 className="text-2xl sm:text-4xl font-bold text-[#F5EFE6]">
+                  {lang === 'ar'
+                    ? 'تصفح جميع المنتجات والأحجام العائلية في صفحة المتجر'
+                    : 'Explore Our Full Product Line & Family Reserves'}
+                </h2>
+                <p className="text-sm text-[#D6C7B2] max-w-xl">
+                  {lang === 'ar'
+                    ? 'انتقل إلى صفحة المتجر المخصصة للبحث الفوري والتصفية حسب الفئة والتنقل بين الصفحات.'
+                    : 'Visit our dedicated Apothecary Shop page with debounced search, category filters, and pagination.'}
+                </p>
+              </div>
+
+              <Link
+                href="/shop"
+                className="px-7 py-4 rounded-xl bg-[#C8A464] text-[#0A0806] font-bold text-sm hover:bg-[#E6C786] transition-colors flex items-center gap-2.5 shrink-0 shadow-lg"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>
+                  {lang === 'ar'
+                    ? 'الذهاب إلى صفحة المتجر'
+                    : 'Go to Apothecary Shop'}
+                </span>
+                <MoveRight className="w-4 h-4 rtl:rotate-180" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* INTERACTIVE DRAG & DROP CUSTOM GIFT BOX BUILDER */}
+        <GiftBoxBuilder />
+
+        {/* OUR STORES + CONTACT US (With Deferred Google Maps Iframe) */}
+        <OurStoresAndContact />
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-[#070504] border-t border-[#C8A464]/25 py-12 text-xs text-[#D6C7B2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#C8A464]/50 bg-black">
+              <Image
+                src="/images/brand/logo-icon.jpg"
+                alt="Arabian Moghat"
+                fill
+                sizes="40px"
+                className="object-cover p-1"
+              />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-[#F5EFE6]">
+                العربية للمغات • Arabian Moghat
+              </p>
+              <p className="text-[11px] text-[#C8A464]">
+                PREMIUM QUALITY EGYPTIAN MOGHAT & HERBS
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <Link href="/" className="hover:text-[#E6C786] transition-colors">
+              {lang === 'ar' ? 'الرئيسية' : 'Home'}
+            </Link>
+            <Link href="/shop" className="hover:text-[#E6C786] transition-colors">
+              {lang === 'ar' ? 'المتجر' : 'Apothecary Shop'}
+            </Link>
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="#gift-box-builder"
+              className="hover:text-[#E6C786] transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
+              {lang === 'ar' ? 'صندوق الضيافة' : 'Gift Box Builder'}
+            </a>
             <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="#our-stores"
+              className="hover:text-[#E6C786] transition-colors"
             >
-              Learning
-            </a>{" "}
-            center.
+              {lang === 'ar' ? 'فروعنا' : 'Our Stores'}
+            </a>
+            <a
+              href="#contact-us"
+              className="hover:text-[#E6C786] transition-colors"
+            >
+              {lang === 'ar' ? 'تواصل معنا' : 'Contact Us'}
+            </a>
+          </div>
+
+          <p className="text-[11px] text-[#D6C7B2]/70">
+            © 2026 Arabian Moghat (العربية للمغات). All rights reserved.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </footer>
+
+      <AllModalsAndDrawers />
     </div>
   );
 }
