@@ -78,7 +78,7 @@ function RefineryCinemaHero() {
   const darkBg = appearanceSettings.darkBgColor || '#0A0806';
   const revealAngle = appearanceSettings.heroRevealAngle ?? 30;
   const bgImage =
-    '/images/brand/Wallpaper4.jpg' || appearanceSettings.heroBgImage;
+    '/images/brand/Wallpaper5.jpg' || appearanceSettings.heroBgImage;
 
   const words = useMemo(
     () => fullTitle.split(/\s+/).filter(Boolean),
@@ -165,13 +165,13 @@ function RefineryCinemaHero() {
       className="relative h-[100svh] min-h-[680px] w-full overflow-hidden isolate select-none text-white"
     >
       {/* =====================================================================
-          BACKGROUND CAFÉ SVG AMBIENCE (Visible on the dark canvas before clip-path expands)
+          BACKGROUND CAFÉ SVG AMBIENCE (Zero-cost radial gradient + GPU-composited watermark)
       ===================================================================== */}
       <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
         <div
-          className="w-[620px] h-[620px] rounded-full blur-[150px] opacity-20 transition-opacity duration-1000"
+          className="w-[720px] h-[720px] rounded-full opacity-25 transition-opacity duration-1000"
           style={{
-            background: `radial-gradient(circle, ${curtainColor} 0%, ${primaryColor} 45%, transparent 72%)`,
+            background: `radial-gradient(circle, ${curtainColor}66 0%, ${primaryColor}33 35%, transparent 70%)`,
           }}
         />
         {/* Subtle Rotating Botanical Compass SVG Watermark */}
@@ -180,7 +180,8 @@ function RefineryCinemaHero() {
           fill="none"
           animate={{ rotate: 360 }}
           transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
-          className="w-[440px] h-[440px] sm:w-[560px] sm:h-[560px] opacity-[0.07]"
+          style={{ willChange: 'transform' }}
+          className="absolute w-[440px] h-[440px] sm:w-[560px] sm:h-[560px] opacity-[0.07]"
           aria-hidden="true"
         >
           <circle
@@ -222,13 +223,14 @@ function RefineryCinemaHero() {
           opacity: { duration: revealDuration * 0.65, ease: [0.16, 1, 0.3, 1] },
           clipPath: { duration: revealDuration, ease: [0.16, 1, 0.3, 1] },
         }}
+        style={{ willChange: 'clip-path, opacity' }}
         className="absolute inset-0 z-10 overflow-hidden"
       >
         <motion.div
           initial={{ scale: 1.18 }}
           animate={{ scale: imageRevealed ? 1 : 1.18 }}
           transition={{ duration: revealDuration, ease: [0.16, 1, 0.3, 1] }}
-          style={{ y: ctaVisible ? smoothParallaxY : 0 }}
+          style={{ y: ctaVisible ? smoothParallaxY : 0, willChange: 'transform' }}
           className="relative w-full h-full"
         >
           <Image
@@ -251,20 +253,26 @@ function RefineryCinemaHero() {
       </motion.div>
 
       {/* =====================================================================
-          LAYER 2: BLURRED CONTRAST MASK BEHIND BOTTOM-CORNER TEXT
-          (Exact RefineryPro mask: blur(77px), border-radius: 9999px)
+          LAYER 2: SOFT RADIAL CONTRAST SCRIM BEHIND BOTTOM-CORNER TEXT
+          (Pure radial gradient instead of heavy CSS filter: blur(77px) for 60fps performance)
       ===================================================================== */}
       <motion.div
         key={`mask-${animKey}`}
-        initial={{ opacity: 0, scale: 0.85 }}
+        initial={{ opacity: 0, scale: 0.9 }}
         animate={
           imageRevealed
-            ? { opacity: 0.55, scale: 1 }
-            : { opacity: 0, scale: 0.85 }
+            ? { opacity: 0.75, scale: 1 }
+            : { opacity: 0, scale: 0.9 }
         }
         transition={{ duration: revealDuration, ease: [0.16, 1, 0.3, 1] }}
-        className={`pointer-events-none absolute bottom-10 z-10 w-[820px] max-w-[92vw] h-52 rounded-full bg-black blur-[77px] ${isRTL ? 'right-6 sm:right-12' : 'left-6 sm:left-12'
-          }`}
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 45%, transparent 75%)',
+          willChange: 'transform, opacity',
+        }}
+        className={`pointer-events-none absolute bottom-2 z-10 w-[860px] max-w-[96vw] h-64 rounded-full ${
+          isRTL ? 'right-2 sm:right-6' : 'left-2 sm:left-6'
+        }`}
       />
 
       {/* =====================================================================
@@ -366,196 +374,163 @@ function RefineryCinemaHero() {
 
       {/* =====================================================================
           LAYER 4: REFINERYPRO CENTER-TO-BOTTOM-CORNER TEXT & WORD-BY-WORD REVEAL
-          - Starts at viewport center: left: 50%, top: 50%, x: -50%, y: -50%
-          - Glides at imageRevealed=true to bottom corner: left/right: 48px, bottom: 48px
+          - Uses Flexbox + Framer Motion `layout="position"` so the text block glides
+            smoothly via pure GPU `transform` (zero `top/left/right/bottom: auto` jump!)
+          - Works identically in both Arabic (RTL -> bottom-right) and English (LTR -> bottom-left)
       ===================================================================== */}
-      <motion.div
-        key={`text-block-${animKey}`}
-        initial={{
-          left: '50%',
-          top: '50%',
-          bottom: 'auto',
-          right: 'auto',
-          x: '-50%',
-          y: '-50%',
-        }}
-        animate={
-          imageRevealed
-            ? isRTL
-              ? {
-                left: 'auto',
-                right: 'clamp(24px, 4vw, 56px)',
-                top: 'auto',
-                bottom: 'clamp(36px, 6vh, 60px)',
-                x: '0%',
-                y: '0%',
-              }
-              : {
-                left: 'clamp(24px, 4vw, 56px)',
-                right: 'auto',
-                top: 'auto',
-                bottom: 'clamp(36px, 6vh, 60px)',
-                x: '0%',
-                y: '0%',
-              }
-            : {
-              left: '50%',
-              top: '50%',
-              bottom: 'auto',
-              right: 'auto',
-              x: '-50%',
-              y: '-50%',
-            }
-        }
-        transition={{
-          duration: moveDuration,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        className="absolute z-20 w-[820px] max-w-[calc(100%-48px)] flex flex-col gap-4 pointer-events-none"
+      <div
+        className={`absolute inset-0 z-20 flex flex-col pointer-events-none px-6 sm:px-12 lg:px-14 pb-10 sm:pb-14 pt-24 ${
+          imageRevealed ? 'justify-end items-start' : 'justify-center items-center'
+        }`}
       >
-        {/* Top Ornamental Café Badge with SVG Flourish */}
         <motion.div
-          initial={{ opacity: 0, y: 16, filter: 'blur(8px)' }}
-          animate={
-            wordsVisible
-              ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-              : { opacity: 0, y: 16, filter: 'blur(8px)' }
-          }
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center gap-2 self-start"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            className="w-4 h-4 shrink-0"
-            style={{ color: primaryColor }}
-            aria-hidden="true"
-          >
-            <path
-              d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              fill="currentColor"
-              fillOpacity="0.25"
-            />
-          </svg>
-          <span
-            className="text-xs font-semibold uppercase tracking-[0.2em]"
-            style={{ color: primaryColor }}
-          >
-            {isRTL
-              ? 'العربية للمغات • تحميص وعطارة ملكية'
-              : 'ARABIAN MOGHAT • ARTISANAL CAFÉ & APOTHECARY'}
-          </span>
-        </motion.div>
-
-        {/* Word-by-Word Blurred Title Entrance (Instrument Serif / Selected Header Font) */}
-        <motion.h1
-          initial={{ scale: 1 }}
-          animate={{ scale: imageRevealed ? 0.92 : 1 }}
+          key={`text-block-${animKey}`}
+          layout="position"
           transition={{
-            duration: moveDuration,
-            ease: [0.16, 1, 0.3, 1],
+            layout: {
+              duration: moveDuration,
+              ease: [0.16, 1, 0.3, 1],
+            },
           }}
-          style={{
-            transformOrigin: isRTL ? 'right center' : 'left center',
-          }}
-          className="font-serif-display flex flex-wrap items-baseline justify-start text-4xl sm:text-6xl md:text-[4.25rem] leading-[1.02] tracking-[-0.03em] text-white"
+          style={{ willChange: 'transform' }}
+          className="w-[820px] max-w-full flex flex-col gap-4 pointer-events-none"
         >
-          {words.map((word, idx) => (
-            <motion.span
-              key={`${word}-${idx}-${animKey}`}
-              initial={{
-                opacity: 0,
-                y: 30,
-                filter: 'blur(10px)',
-                scale: 0.985,
-              }}
-              animate={
-                wordsVisible
-                  ? {
-                    opacity: 1,
-                    y: 0,
-                    filter: 'blur(0px)',
-                    scale: 1,
-                  }
-                  : {
-                    opacity: 0,
-                    y: 30,
-                    filter: 'blur(10px)',
-                    scale: 0.985,
-                  }
-              }
-              transition={{
-                delay: idx * stagger,
-                duration: wordDuration,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="inline-block me-[0.26em] text-white"
+          {/* Top Ornamental Café Badge with SVG Flourish */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={
+              wordsVisible
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 14 }
+            }
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            style={{ willChange: 'transform, opacity' }}
+            className="inline-flex items-center gap-2 self-start"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="w-4 h-4 shrink-0"
+              style={{ color: primaryColor }}
+              aria-hidden="true"
             >
-              {word}
-            </motion.span>
-          ))}
-        </motion.h1>
+              <path
+                d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                fill="currentColor"
+                fillOpacity="0.25"
+              />
+            </svg>
+            <span
+              className="text-xs font-semibold uppercase tracking-[0.2em]"
+              style={{ color: primaryColor }}
+            >
+              {isRTL
+                ? 'العربية للمغات • تحميص وعطارة ملكية'
+                : 'ARABIAN MOGHAT • ARTISANAL CAFÉ & APOTHECARY'}
+            </span>
+          </motion.div>
 
-        {/* Subtext Entrance (Unblurs right after title words complete) */}
-        <motion.p
-          initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
-          animate={
-            wordsVisible
-              ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-              : { opacity: 0, y: 18, filter: 'blur(8px)' }
-          }
-          transition={{
-            delay: subtextDelay,
-            duration: subtextDuration,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="text-base sm:text-lg md:text-[20px] leading-[1.45] text-white/85 max-w-2xl font-normal"
-        >
-          {subtitle}
-        </motion.p>
+          {/* Word-by-Word Title Entrance (GPU-composited y + opacity + lightweight blur) */}
+          <h1 className="font-serif-display flex flex-wrap items-baseline justify-start text-3xl sm:text-5xl md:text-[3.85rem] leading-[1.08] tracking-[-0.02em] text-white">
+            {words.map((word, idx) => (
+              <motion.span
+                key={`${word}-${idx}-${animKey}`}
+                initial={{
+                  opacity: 0,
+                  y: 24,
+                  filter: 'blur(4px)',
+                }}
+                animate={
+                  wordsVisible
+                    ? {
+                        opacity: 1,
+                        y: 0,
+                        filter: 'blur(0px)',
+                      }
+                    : {
+                        opacity: 0,
+                        y: 24,
+                        filter: 'blur(4px)',
+                      }
+                }
+                transition={{
+                  delay: idx * stagger,
+                  duration: wordDuration,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ willChange: 'transform, opacity' }}
+                className="inline-block me-[0.26em] text-white"
+              >
+                {word}
+              </motion.span>
+            ))}
+          </h1>
 
-        {/* Pill CTA Button Entrance (Unblurs once image expands & text settles at bottom corner) */}
-        <motion.div
-          initial={{ opacity: 0, y: 14, filter: 'blur(8px)' }}
-          animate={
-            ctaVisible
-              ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-              : { opacity: 0, y: 14, filter: 'blur(8px)' }
-          }
-          transition={{
-            duration: 0.7,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          style={{ pointerEvents: ctaVisible ? 'auto' : 'none' }}
-          className="pt-1 flex flex-wrap items-center gap-3.5"
-        >
-          <Link
-            href="/shop"
-            className="inline-flex items-center justify-center gap-2 rounded-[100px] bg-white text-[#111111] hover:bg-[#F5EFE6] px-6 py-4 text-sm sm:text-base font-medium leading-none transition-transform duration-200 hover:-translate-y-0.5 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+          {/* Subtext Entrance (Unblurs right after title words complete) */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={
+              wordsVisible
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 16 }
+            }
+            transition={{
+              delay: subtextDelay,
+              duration: subtextDuration,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            style={{ willChange: 'transform, opacity' }}
+            className="text-base sm:text-lg md:text-[20px] leading-[1.45] text-white/85 max-w-2xl font-normal"
           >
-            <span>{ctaLabel}</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+            {subtitle}
+          </motion.p>
 
-          <a
-            href="#our-story"
-            className="inline-flex items-center justify-center gap-2 rounded-[100px] border border-white/25 bg-black/35 hover:bg-black/55 backdrop-blur-md text-white px-5 py-4 text-xs sm:text-sm font-medium leading-none transition-all"
+          {/* Pill CTA Button Entrance (Appears once image expands & text settles at bottom corner) */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={
+              ctaVisible
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 12 }
+            }
+            transition={{
+              duration: 0.6,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            style={{
+              pointerEvents: ctaVisible ? 'auto' : 'none',
+              willChange: 'transform, opacity',
+            }}
+            className="pt-1 flex flex-wrap items-center gap-3.5"
           >
-            <span>{isRTL ? 'تراثنا منذ ١٩٥٢' : 'Our Heritage'}</span>
-          </a>
+            <Link
+              href="/shop"
+              className="inline-flex items-center justify-center gap-2 rounded-[100px] bg-white text-[#111111] hover:bg-[#F5EFE6] px-6 py-4 text-sm sm:text-base font-medium leading-none transition-transform duration-200 hover:-translate-y-0.5 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+            >
+              <span>{ctaLabel}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
 
-          <button
-            type="button"
-            onClick={() => setAnimKey((k) => k + 1)}
-            title={isRTL ? 'إعادة حركة الهيرو' : 'Replay Hero Animation'}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/20 bg-black/40 text-white/85 hover:text-white cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
+            <a
+              href="#our-story"
+              className="inline-flex items-center justify-center gap-2 rounded-[100px] border border-white/25 bg-black/35 hover:bg-black/55 backdrop-blur-md text-white px-5 py-4 text-xs sm:text-sm font-medium leading-none transition-all"
+            >
+              <span>{isRTL ? 'تراثنا منذ ١٩٥٢' : 'Our Heritage'}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setAnimKey((k) => k + 1)}
+              title={isRTL ? 'إعادة حركة الهيرو' : 'Replay Hero Animation'}
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/20 bg-black/40 text-white/85 hover:text-white cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }

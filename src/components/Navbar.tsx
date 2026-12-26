@@ -14,18 +14,11 @@ import {
   X,
   LogIn,
   Store,
-  PhoneCall,
   Sun,
   Moon,
   LayoutDashboard,
   Shield,
-  Package,
-  Users,
-  MapPin,
-  Server,
-  AlertTriangle,
   Download,
-  Palette,
 } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { toast } from 'sonner';
@@ -54,6 +47,7 @@ export function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -61,17 +55,18 @@ export function Navbar() {
   const totalCartItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   const isStaff =
     isAuthenticated && (user?.role === 'admin' || user?.role === 'manager');
+  const isHomePage = pathname === '/';
   const isInsideAdminRoute = pathname.startsWith('/admin');
   const lowStockCount = products.filter((p) => p.stockCount <= 15).length;
   const pendingOrdersCount = orders.filter((o) => o.status === 'processing').length;
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'bg-[#0C0907]/95 backdrop-blur-md border-b border-[#C8A464]/25 shadow-[0_10px_30px_rgba(0,0,0,0.5)]'
+      className={`mt-[20px] mx-[22px] rounded-[20px]  ${isHomePage ? 'fixed top-0 inset-x-0' : 'sticky top-0'
+        } z-40 transition-all duration-300 ${scrolled
+          ? 'bg-[#0C0907]/70 backdrop-blur-md border-b border-[#C8A464]/25 shadow-[0_10px_30px_rgba(0,0,0,0.7)]'
           : 'bg-transparent border-b border-transparent shadow-none'
-      }`}
+        }`}
     >
       {/* PERSONALIZED EXECUTIVE TOP BAR: Only shown when logged in as System Admin or Branch Manager */}
       {isStaff && (
@@ -86,8 +81,8 @@ export function Navbar() {
                       ? 'وضع مدير النظام'
                       : 'ADMIN MODE'
                     : lang === 'ar'
-                    ? 'وضع مدير الفرع'
-                    : 'MANAGER MODE'}
+                      ? 'وضع مدير الفرع'
+                      : 'MANAGER MODE'}
                 </span>
               </span>
               <span className="hidden sm:inline text-[#D6C7B2]">
@@ -159,33 +154,27 @@ export function Navbar() {
           <nav className="hidden md:flex items-center gap-4 lg:gap-5 text-xs font-medium text-[#D6C7B2]">
             <Link
               href="/admin"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname === '/admin' ? 'text-[#E6C786] font-bold' : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname === '/admin' ? 'text-[#E6C786] font-bold' : ''
+                }`}
             >
-              <LayoutDashboard className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'التحليلات' : 'Analytics'}</span>
             </Link>
             <Link
               href="/admin/cms"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname.startsWith('/admin/cms')
-                  ? 'text-[#E6C786] font-bold'
-                  : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname.startsWith('/admin/cms')
+                ? 'text-[#E6C786] font-bold'
+                : ''
+                }`}
             >
-              <Palette className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'المظهر والخطوط' : 'Appearance CMS'}</span>
             </Link>
             <Link
               href="/admin/inventory"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname.startsWith('/admin/inventory')
-                  ? 'text-[#E6C786] font-bold'
-                  : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${pathname.startsWith('/admin/inventory')
+                ? 'text-[#E6C786] font-bold'
+                : ''
+                }`}
             >
-              <Package className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'المخزون' : 'Inventory'}</span>
               {lowStockCount > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono">
@@ -195,35 +184,29 @@ export function Navbar() {
             </Link>
             <Link
               href="/admin/users"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname.startsWith('/admin/users')
-                  ? 'text-[#E6C786] font-bold'
-                  : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname.startsWith('/admin/users')
+                ? 'text-[#E6C786] font-bold'
+                : ''
+                }`}
             >
-              <Users className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'المستخدمون' : 'Users & Roles'}</span>
             </Link>
             <Link
               href="/admin/contact-cms"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname.startsWith('/admin/contact-cms')
-                  ? 'text-[#E6C786] font-bold'
-                  : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname.startsWith('/admin/contact-cms')
+                ? 'text-[#E6C786] font-bold'
+                : ''
+                }`}
             >
-              <MapPin className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'الفروع والتواصل' : 'Branches CMS'}</span>
             </Link>
             <Link
               href="/admin/architecture"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname.startsWith('/admin/architecture')
-                  ? 'text-[#E6C786] font-bold'
-                  : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname.startsWith('/admin/architecture')
+                ? 'text-[#E6C786] font-bold'
+                : ''
+                }`}
             >
-              <Server className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'بنية النظام' : 'System Design'}</span>
             </Link>
           </nav>
@@ -231,26 +214,22 @@ export function Navbar() {
           <nav className="hidden md:flex items-center gap-5 lg:gap-6 text-xs lg:text-sm font-medium text-[#D6C7B2]">
             <Link
               href="/"
-              className={`hover:text-[#E6C786] transition-colors py-1 ${
-                pathname === '/' ? 'text-[#E6C786] font-semibold' : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname === '/' ? 'text-[#E6C786] font-semibold' : ''
+                }`}
             >
               {lang === 'ar' ? 'الرئيسية' : 'Home'}
             </Link>
             <Link
               href="/shop"
-              className={`hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1.5 ${
-                pathname === '/shop' ? 'text-[#E6C786] font-semibold' : ''
-              }`}
+              className={`hover:text-[#E6C786] transition-colors py-1 ${pathname === '/shop' ? 'text-[#E6C786] font-semibold' : ''
+                }`}
             >
-              <Store className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'المتجر' : 'Apothecary Shop'}</span>
             </Link>
             <Link
               href="/#gift-box-builder"
-              className="hover:text-[#E6C786] transition-colors py-1 flex items-center gap-1"
+              className="hover:text-[#E6C786] transition-colors py-1"
             >
-              <Crown className="w-3.5 h-3.5 text-[#C8A464]" />
               <span>{lang === 'ar' ? 'صندوق الضيافة' : 'Gift Box'}</span>
             </Link>
             <Link
@@ -268,9 +247,8 @@ export function Navbar() {
             {isStaff && (
               <Link
                 href="/admin"
-                className="px-2.5 py-1 rounded-lg bg-[#1E1710] border border-[#C8A464]/50 text-[#E6C786] hover:bg-[#C8A464] hover:text-[#0A0806] transition-colors flex items-center gap-1 text-xs font-bold"
+                className="px-2.5 py-1 rounded-lg bg-[#1E1710] border border-[#C8A464]/50 text-[#E6C786] hover:bg-[#C8A464] hover:text-[#0A0806] transition-colors text-xs font-bold"
               >
-                <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'لوحة الإدارة' : 'Admin Console'}</span>
               </Link>
             )}
@@ -307,8 +285,8 @@ export function Navbar() {
                     ? 'تم التبديل إلى الوضع النهاري (Light Mode)'
                     : 'Switched to Royal Alabaster Light Mode'
                   : lang === 'ar'
-                  ? 'تم التبديل إلى الوضع الليلي (Dark Mode)'
-                  : 'Switched to Obsidian Gold Dark Mode'
+                    ? 'تم التبديل إلى الوضع الليلي (Dark Mode)'
+                    : 'Switched to Obsidian Gold Dark Mode'
               );
             }}
             aria-label="Toggle Light/Dark Theme"
@@ -373,9 +351,8 @@ export function Navbar() {
             className="relative h-8 w-8 rounded-lg bg-[#16120E] border border-[#C8A464]/30 text-[#F5EFE6] hover:border-[#C8A464] transition-colors flex items-center justify-center cursor-pointer"
           >
             <Heart
-              className={`w-3.5 h-3.5 ${
-                favorites.length > 0 ? 'fill-[#A62626] text-[#A62626]' : 'text-[#C8A464]'
-              }`}
+              className={`w-3.5 h-3.5 ${favorites.length > 0 ? 'fill-[#A62626] text-[#A62626]' : 'text-[#C8A464]'
+                }`}
             />
             {favorites.length > 0 && (
               <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#8B1E1E] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
@@ -388,11 +365,10 @@ export function Navbar() {
           <button
             onClick={() => setCartOpen(true)}
             aria-label={lang === 'ar' ? 'سلة التسوق' : 'Shopping Cart'}
-            className="h-8 px-2.5 rounded-lg bg-[#C8A464] text-[#0A0806] font-bold text-[11px] hover:bg-[#E6C786] transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="relative h-8 w-8 rounded-lg bg-[#C8A464] text-[#0A0806] hover:bg-[#E6C786] transition-colors flex items-center justify-center cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{lang === 'ar' ? 'السلة' : 'Cart'}</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-[#0A0806] text-[#E6C786] text-[10px] font-bold tabular-nums">
+            <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#0A0806] text-[#E6C786] border border-[#C8A464]/50 text-[9px] font-bold flex items-center justify-center tabular-nums">
               {totalCartItems}
             </span>
           </button>
@@ -434,12 +410,9 @@ export function Navbar() {
                 <Link
                   href="/shop"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between py-2.5 px-3 rounded-lg text-[#E6C786] font-semibold bg-[#1A140D]"
+                  className="block py-2.5 px-3 rounded-lg text-[#E6C786] font-semibold bg-[#1A140D]"
                 >
-                  <span className="flex items-center gap-2">
-                    <Store className="w-4 h-4 text-[#C8A464]" />
-                    {lang === 'ar' ? 'المتجر والمنتجات' : 'Apothecary Shop'}
-                  </span>
+                  {lang === 'ar' ? 'المتجر والمنتجات' : 'Apothecary Shop'}
                 </Link>
                 <Link
                   href="/#gift-box-builder"
@@ -460,10 +433,9 @@ export function Navbar() {
                 <Link
                   href="/#contact-us"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 py-2.5 px-3 rounded-lg text-[#F5EFE6] hover:bg-[#1C150E]"
+                  className="block py-2.5 px-3 rounded-lg text-[#F5EFE6] hover:bg-[#1C150E]"
                 >
-                  <PhoneCall className="w-4 h-4 text-[#C8A464]" />
-                  <span>{lang === 'ar' ? 'تواصل معنا' : 'Contact Us'}</span>
+                  {lang === 'ar' ? 'تواصل معنا' : 'Contact Us'}
                 </Link>
 
                 {/* Personalized Admin Console Routes in Mobile Drawer when Staff is logged in */}
@@ -475,42 +447,37 @@ export function Navbar() {
                     <Link
                       href="/admin"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
+                      className="block py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
                     >
-                      <LayoutDashboard className="w-4 h-4 text-[#C8A464]" />
-                      <span>{lang === 'ar' ? 'التحليلات والطلبات' : 'Analytics & Orders'}</span>
+                      {lang === 'ar' ? 'التحليلات والطلبات' : 'Analytics & Orders'}
                     </Link>
                     <Link
                       href="/admin/cms"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
+                      className="block py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
                     >
-                      <Palette className="w-4 h-4 text-[#C8A464]" />
-                      <span>{lang === 'ar' ? 'المظهر والألوان والخطوط (CMS)' : 'Appearance & Fonts CMS'}</span>
+                      {lang === 'ar' ? 'المظهر والألوان والخطوط (CMS)' : 'Appearance & Fonts CMS'}
                     </Link>
                     <Link
                       href="/admin/inventory"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
+                      className="block py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
                     >
-                      <Package className="w-4 h-4 text-[#C8A464]" />
-                      <span>{lang === 'ar' ? 'إدارة المخزون' : 'Inventory System'}</span>
+                      {lang === 'ar' ? 'إدارة المخزون' : 'Inventory System'}
                     </Link>
                     <Link
                       href="/admin/users"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
+                      className="block py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
                     >
-                      <Users className="w-4 h-4 text-[#C8A464]" />
-                      <span>{lang === 'ar' ? 'المستخدمون والأدوار' : 'Users & Roles'}</span>
+                      {lang === 'ar' ? 'المستخدمون والأدوار' : 'Users & Roles'}
                     </Link>
                     <Link
                       href="/admin/contact-cms"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
+                      className="block py-2 px-3 rounded-lg text-[#E6C786] hover:bg-[#1C150E]"
                     >
-                      <MapPin className="w-4 h-4 text-[#C8A464]" />
-                      <span>{lang === 'ar' ? 'إدارة الفروع والتواصل' : 'Branches CMS'}</span>
+                      {lang === 'ar' ? 'إدارة الفروع والتواصل' : 'Branches CMS'}
                     </Link>
                   </div>
                 )}
@@ -523,11 +490,12 @@ export function Navbar() {
                     setMobileMenuOpen(false);
                     setCartOpen(true);
                   }}
+                  aria-label={lang === 'ar' ? 'سلة التسوق' : 'Shopping Cart'}
                   className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#C8A464] text-[#0A0806] font-bold text-xs cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>
-                    {lang === 'ar' ? 'السلة' : 'Cart'} ({totalCartItems})
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#0A0806] text-[#E6C786] text-[10px] font-bold tabular-nums">
+                    {totalCartItems}
                   </span>
                 </button>
 
@@ -539,11 +507,10 @@ export function Navbar() {
                   className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#1A140E] border border-[#C8A464]/35 text-[#F5EFE6] font-semibold text-xs cursor-pointer"
                 >
                   <Heart
-                    className={`w-4 h-4 ${
-                      favorites.length > 0
-                        ? 'fill-[#A62626] text-[#A62626]'
-                        : 'text-[#C8A464]'
-                    }`}
+                    className={`w-4 h-4 ${favorites.length > 0
+                      ? 'fill-[#A62626] text-[#A62626]'
+                      : 'text-[#C8A464]'
+                      }`}
                   />
                   <span>
                     {lang === 'ar' ? 'المفضلة' : 'Favorites'} ({favorites.length})
