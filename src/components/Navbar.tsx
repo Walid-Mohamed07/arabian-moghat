@@ -62,7 +62,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`mt-[20px] mx-[22px] rounded-[20px] w-[1215px] justify-self-center ${isHomePage ? 'fixed top-0 inset-x-0' : 'sticky top-0'
+      className={`mt-[20px] mx-[22px] rounded-[20px] w-[1215px] justify-self-center place-self-center ${isHomePage ? 'fixed top-0 inset-x-0' : 'sticky top-0'
         } z-40 transition-all duration-300 ${scrolled
           ? 'bg-[#0C0907]/70 backdrop-blur-md border-b border-[#C8A464]/25 shadow-[0_10px_30px_rgba(0,0,0,0.7)]'
           : 'bg-transparent border-b border-transparent shadow-none'
