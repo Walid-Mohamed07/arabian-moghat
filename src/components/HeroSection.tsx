@@ -77,8 +77,7 @@ function RefineryCinemaHero() {
   const curtainColor = appearanceSettings.heroCurtainColor || '#D9822B';
   const darkBg = appearanceSettings.darkBgColor || '#0A0806';
   const revealAngle = appearanceSettings.heroRevealAngle ?? 30;
-  const bgImage =
-    '/images/brand/Wallpaper5.jpg' || appearanceSettings.heroBgImage;
+  const bgImage = '/images/brand/Wallpaper5.jpg';
 
   const words = useMemo(
     () => fullTitle.split(/\s+/).filter(Boolean),
